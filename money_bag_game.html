@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#102d28">
+<title>ငွေထုပ်ဂိမ်း</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--gold:#ffd76a;--mint:#c9f7df}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif;background:radial-gradient(ellipse at top,#245849 0%,#102d28 55%,#091c19 100%);color:#fff;display:flex;justify-content:center;align-items:center;padding:18px}
+.app{width:min(100%,430px);text-align:center}
+.brand{font-size:13px;letter-spacing:3px;color:var(--mint);font-weight:800;margin:8px 0 18px}
+h1{font-size:clamp(26px,7vw,34px);margin:0;color:var(--gold)}
+.sub{color:#d1e9dd;font-size:14px;margin:8px 0 22px}
+.panel{background:#ffffff0d;border:1px solid #ffffff20;border-radius:26px;padding:22px 18px;box-shadow:0 20px 60px #0004}
+.balance-label{font-size:13px;color:#c4e3d4}
+.balance{font-size:38px;font-weight:900;color:var(--gold);margin:3px 0 18px;font-variant-numeric:tabular-nums}
+.chest-wrap{height:210px;display:grid;place-items:center;position:relative}
+.chest{border:0;background:transparent;font-size:120px;line-height:1;cursor:pointer;filter:drop-shadow(0 14px 12px #0005);transition:transform .12s;touch-action:manipulation}
+.chest:active{transform:scale(.92)}
+.chest.open{animation:pop .38s ease}
+@keyframes pop{0%{transform:scale(.9) rotate(-5deg)}50%{transform:scale(1.12) rotate(5deg)}100%{transform:scale(1)}}
+.burst{position:absolute;inset:0;pointer-events:none}
+.coin{position:absolute;font-size:25px;animation:fly .8s ease-out forwards}
+@keyframes fly{0%{opacity:0;transform:translate(0,20px) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),-115px) rotate(30deg) scale(1.2)}}
+.message{min-height:28px;color:var(--mint);font-weight:700;margin:8px 0 14px}
+button.action{width:100%;border:0;border-radius:16px;padding:15px 18px;font:700 16px inherit;background:linear-gradient(135deg,#ffe99b,#f4b92e);color:#382700;cursor:pointer;box-shadow:0 6px 0 #b78319}
+button.action:disabled{opacity:.6}
+.small{font-size:12px;color:#9fc4b4;margin-top:18px;line-height:1.6}
+.reset{background:none;border:0;color:#a9cfc0;text-decoration:underline;font:inherit;font-size:12px;margin-top:12px;cursor:pointer}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="brand">TREASURE • COIN GAME</div>
+  <h1>ငွေထုပ်ဂိမ်း</h1>
+  <p class="sub">ငွေထုပ်ဖွင့်ပြီး ဒင်္ဂါးတွေ စုဆောင်းပါ</p>
+  <section class="panel">
+    <div class="balance-label">စုဆောင်းထားသော ဒင်္ဂါး</div>
+    <div class="balance" id="balance">0 🪙</div>
+    <div class="chest-wrap">
+      <div class="burst" id="burst"></div>
+      <button class="chest" id="chest" aria-label="ငွေထုပ်ဖွင့်ရန်">💰</button>
+    </div>
+    <div class="message" id="message">ငွေထုပ်ကို နှိပ်ပြီး စတင်ပါ!</div>
+    <button class="action" id="open">ငွေထုပ် ဖွင့်မယ်</button>
+  </section>
+  <p class="small">ဒီဂိမ်းမှာ ရရှိတဲ့ဒင်္ဂါးတွေက ဂိမ်းအတွင်း အမှတ်များသာဖြစ်ပါတယ်။<br>ငွေသား သို့မဟုတ် Telegram Premium ဆုအဖြစ် အလိုအလျောက် ပြောင်းလဲမပေးပါ။</p>
+  <button class="reset" id="reset">အမှတ်ကို ပြန်စမယ်</button>
+</main>
+<script>
+(() => {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+  const $ = id => document.getElementById(id);
+  let balance = Number(localStorage.getItem('moneybag-coins') || 0);
+  let busy = false;
+  function paint(){ $('balance').textContent = balance.toLocaleString() + ' 🪙'; }
+  function openBag(){
+    if (busy) return;
+    busy = true;
+    const earned = Math.floor(Math.random()*16)+5;
+    balance += earned;
+    localStorage.setItem('moneybag-coins', String(balance));
+    paint();
+    $('message').textContent = `+${earned} ဒင်္ဂါး ရရှိပါပြီ!`;
+    $('chest').classList.remove('open');
+    void $('chest').offsetWidth;
+    $('chest').classList.add('open');
+    $('chest').textContent = '🪙';
+    for(let i=0;i<8;i++){
+      const coin=document.createElement('span');
+      coin.className='coin'; coin.textContent='🪙';
+      coin.style.left=(35+Math.random()*30)+'%';
+      coin.style.top=(40+Math.random()*20)+'%';
+      coin.style.setProperty('--x',((Math.random()-.5)*190)+'px');
+      $('burst').appendChild(coin);
+      setTimeout(()=>coin.remove(),850);
+    }
+    $('open').disabled=true;
+    setTimeout(()=>{ $('chest').textContent='💰'; $('open').disabled=false; busy=false; },650);
+  }
+  $('open').addEventListener('click',openBag);
+  $('chest').addEventListener('click',openBag);
+  $('reset').addEventListener('click',()=>{
+    if(confirm('စုဆောင်းထားသော ဒင်္ဂါးအမှတ်အားလုံးကို ပြန်စမလား?')){
+      balance=0; localStorage.setItem('moneybag-coins','0'); paint();
+      $('message').textContent='အမှတ်ကို ပြန်စပြီးပါပြီ။';
+    }
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
